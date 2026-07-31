@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for Shiny</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Inter:wght@300;400;500&display=swap');
+
+  :root{
+    --night: #0b0f2e;
+    --night-deep: #06081c;
+    --gold: #f4c95d;
+    --blush: #f0a6cd;
+    --cream: #fdf6e3;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0; min-height:100vh;
+    background: radial-gradient(ellipse at 50% 20%, #141a45 0%, var(--night) 45%, var(--night-deep) 100%);
+    color: var(--cream); font-family:'Inter', sans-serif;
+    overflow-x:hidden; position:relative;
+  }
+
+  #stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+  /* ---------- entry gate ---------- */
+  #gate{
+    position:fixed; inset:0; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: var(--night-deep); cursor:pointer;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  #gate.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .locket{
+    width:78px; height:78px; border-radius:50%;
+    border:1px solid rgba(244,201,93,0.5);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.6rem; color:var(--gold);
+    animation: pulse 2.4s ease-in-out infinite;
+    margin-bottom:1.6rem;
+  }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(244,201,93,0.25);} 50%{ box-shadow:0 0 0 14px rgba(244,201,93,0);} }
+  #gate p{ font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--blush); font-size:1.05rem; }
+
+  /* ---------- sound toggle ---------- */
+  #soundToggle{
+    position:fixed; top:1.2rem; right:1.2rem; z-index:40;
+    background: rgba(244,201,93,0.1); border:1px solid rgba(244,201,93,0.35);
+    color: var(--gold); border-radius:999px; padding:0.5rem 0.9rem;
+    font-family:'Inter',sans-serif; font-size:0.75rem; letter-spacing:0.08em;
+    cursor:pointer; backdrop-filter: blur(6px);
+  }
+
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; position:relative; z-index:2; padding:2rem;
+  }
+  .eyebrow{ letter-spacing:0.35em; text-transform:uppercase; font-size:0.7rem; color:var(--gold); opacity:0.85; margin-bottom:1.2rem; }
+  h1{
+    font-family:'Cormorant Garamond', serif; font-weight:600; font-size: clamp(3rem, 12vw, 7rem); margin:0;
+    background: linear-gradient(180deg, var(--cream) 30%, var(--gold) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 0 40px rgba(244,201,93,0.25);
+  }
+  .sub{ font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1.3rem; color:var(--blush); margin-top:1rem; opacity:0.9; }
+  .scroll-hint{ position:absolute; bottom:2.2rem; font-size:0.75rem; letter-spacing:0.2em; color:var(--cream); opacity:0.5; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(8px);} }
+
+  /* ---------- gallery ---------- */
+  .gallery-section{ position:relative; z-index:2; padding: 6rem 1.5rem; display:flex; flex-direction:column; align-items:center; }
+  .instruction{ font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--gold); opacity:0.85; margin-bottom:3rem; font-size:1.1rem; text-align:center; }
+
+  .scrapbook{ display:flex; flex-wrap:wrap; gap:2.5rem; justify-content:center; max-width:1000px; }
+  .polaroid{
+    background: var(--cream); padding: 0.8rem 0.8rem 1.4rem; width: 230px; border-radius:3px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45); transform: rotate(var(--r,0deg));
+    opacity:0; translate: 0 30px; transition: opacity 0.8s ease, translate 0.8s ease, transform 0.3s ease;
+  }
+  .polaroid.show{ opacity:1; translate:0 0; }
+  .polaroid:hover{ transform: rotate(0deg) scale(1.04); z-index:5; }
+  .polaroid .frame{ width:100%; aspect-ratio: 4/5; background: #1a1f4d; border-radius:2px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .polaroid img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .polaroid .placeholder{ color:rgba(244,201,93,0.4); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.85rem; text-align:center; padding:1rem; }
+  .polaroid figcaption{ font-family:'Cormorant Garamond', serif; font-style:italic; color:#3a3020; font-size:0.95rem; text-align:center; margin-top:0.7rem; line-height:1.4; }
+
+  /* ---------- constellation ---------- */
+  .sky-section{ position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 4rem 1.5rem; }
+  .constellation{ display:grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 1.6rem; max-width:640px; width:100%; }
+  .star-btn{
+    background:none; border:none; cursor:pointer; font-size:1.8rem; color: var(--gold);
+    filter: drop-shadow(0 0 6px rgba(244,201,93,0.5)); animation: twinkle 3s ease-in-out infinite;
+    transition: transform 0.3s ease; padding: 0.5rem;
+  }
+  .star-btn:nth-child(odd){ animation-delay:0.6s; }
+  .star-btn:nth-child(3n){ animation-delay:1.2s; }
+  .star-btn:hover{ transform: scale(1.3); }
+  .star-btn.revealed{ color: var(--blush); opacity:0.4; }
+  @keyframes twinkle{ 0%,100%{ opacity:0.55;} 50%{ opacity:1;} }
+
+  .note-card{
+    margin-top:2.5rem; max-width:480px; text-align:center; background: rgba(244,201,93,0.06);
+    border: 1px solid rgba(244,201,93,0.25); border-radius: 18px; padding: 1.8rem 2rem;
+    font-family:'Cormorant Garamond', serif; font-size:1.4rem; line-height:1.5;
+    opacity:0; transform:translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; min-height: 3rem;
+  }
+  .note-card.show{ opacity:1; transform:translateY(0); }
+  .progress{ margin-top:1.2rem; font-size:0.75rem; letter-spacing:0.15em; color:var(--cream); opacity:0.45; }
+
+  .finale{ position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 3rem 1.5rem; }
+  .finale h2{ font-family:'Cormorant Garamond', serif; font-weight:600; font-size: clamp(2.2rem, 8vw, 4rem); color: var(--cream); margin:0 0 1.2rem; opacity:0; transition: opacity 1s ease; }
+  .finale h2.show{ opacity:1; }
+  .finale p{ max-width: 460px; font-size:1.05rem; line-height:1.7; color:var(--blush); opacity:0; transition: opacity 1s ease 0.3s; }
+  .finale p.show{ opacity:0.9; }
+  .signature{ margin-top:2.5rem; font-family:'Cormorant Garamond', serif; font-style:italic; color: var(--gold); font-size:1.2rem; opacity:0; transition: opacity 1s ease 0.6s; }
+  .signature.show{ opacity:1; }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="locket">♡</div>
+  <p>tap to open</p>
+</div>
+
+<button id="soundToggle">♪ sound on</button>
+<canvas id="stars"></canvas>
+
+<!-- EDIT ME: put your own music file in /assets/music.mp3 (any lovely instrumental works well) -->
+<audio id="bgMusic" src="assets/music.mp3" loop preload="none"></audio>
+
+<section class="hero">
+  <div class="eyebrow">a small orbit, just for you</div>
+  <h1>Shiny</h1>
+  <div class="sub">everything else in this sky is just for company.</div>
+  <div class="scroll-hint">scroll ↓</div>
+</section>
+
+<section class="gallery-section">
+  <div class="instruction">a few moments, kept somewhere safe</div>
+  <div class="scrapbook" id="scrapbook">
+    <!-- EDIT ME: replace src with assets/photos/1.jpg etc, and rewrite each caption -->
+    <figure class="polaroid" style="--r:-4deg">
+      <div class="frame"><img src="assets/photos/1.jpg" alt="us" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'placeholder',textContent:'add assets/photos/1.jpg'}))"></div>
+      <figcaption>that afternoon we lost track of time talking about nothing.</figcaption>
+    </figure>
+    <figure class="polaroid" style="--r:3deg">
+      <div class="frame"><img src="assets/photos/2.jpg" alt="us" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'placeholder',textContent:'add assets/photos/2.jpg'}))"></div>
+      <figcaption>you, mid-laugh, not knowing I'd want to keep this one.</figcaption>
+    </figure>
+    <figure class="polaroid" style="--r:-2deg">
+      <div class="frame"><img src="assets/photos/3.jpg" alt="us" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'placeholder',textContent:'add assets/photos/3.jpg'}))"></div>
+      <figcaption>the day everything felt easy, because you were there.</figcaption>
+    </figure>
+    <figure class="polaroid" style="--r:5deg">
+      <div class="frame"><img src="assets/photos/4.jpg" alt="us" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'placeholder',textContent:'add assets/photos/4.jpg'}))"></div>
+      <figcaption>my favourite kind of ordinary day.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sky-section">
+  <div class="instruction">tap a star. each one is holding something.</div>
+  <div class="constellation" id="constellation"></div>
+  <div class="note-card" id="noteCard"></div>
+  <div class="progress" id="progress">0 / 7 found</div>
+</section>
+
+<section class="finale" id="finale">
+  <h2 id="finaleTitle">that's all of them.</h2>
+  <p id="finaleText">but it was never really about the seven — it's that you make ordinary days feel like they're worth writing down. thank you for being the calm in my noise, Shiny.</p>
+  <div class="signature" id="signature">— Yash</div>
+</section>
+
+<script>
+  /* ---------- starfield ---------- */
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let w, h, stars = [];
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = document.body.scrollHeight;
+    canvas.style.height = h + 'px';
+    stars = Array.from({length: Math.floor(w*h/9000)}, () => ({
+      x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.4+0.3,
+      phase: Math.random()*Math.PI*2, speed: Math.random()*0.02+0.005
+    }));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    for(const s of stars){
+      const alpha = 0.4 + 0.6*Math.abs(Math.sin(t*s.speed + s.phase));
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(253,246,227,${alpha})`; ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* ---------- synthesized click sound (no file needed) ---------- */
+  let actx;
+  function playClick(){
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, t0);
+      osc.frequency.exponentialRampToValueAtTime(1320, t0 + 0.08);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+      osc.connect(gain).connect(actx.destination);
+      osc.start(t0); osc.stop(t0 + 0.4);
+    }catch(e){}
+  }
+
+  /* ---------- entry gate + music ---------- */
+  const gate = document.getElementById('gate');
+  const music = document.getElementById('bgMusic');
+  const soundToggle = document.getElementById('soundToggle');
+  let soundOn = true;
+
+  gate.addEventListener('click', () => {
+    playClick();
+    gate.classList.add('hidden');
+    music.volume = 0.35;
+    music.play().catch(()=>{ /* file missing or blocked — fine, page still works */ });
+  });
+
+  soundToggle.addEventListener('click', () => {
+    soundOn = !soundOn;
+    if(soundOn){
+      music.play().catch(()=>{});
+      soundToggle.textContent = '♪ sound on';
+    } else {
+      music.pause();
+      soundToggle.textContent = '♪ sound off';
+    }
+    playClick();
+  });
+
+  /* ---------- scroll reveal for polaroids ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.polaroid').forEach(p => io.observe(p));
+  document.querySelectorAll('.polaroid').forEach(p => p.addEventListener('click', playClick));
+
+  /* ---------- constellation notes ---------- */
+  /* EDIT ME: rewrite these seven lines to be your own */
+  const reasons = [
+    "the way you argue a point like it's a duel, and win most of them.",
+    "how you remember the small things I mention once, offhand.",
+    "that you make me laugh even when I'm determined to stay annoyed.",
+    "your patience with me when I disappear into my own head for a while.",
+    "the way ordinary evenings feel like an event when you're in them.",
+    "how honest you are — even when the honest thing is harder to say.",
+    "just... you. all of you, on any given day."
+  ];
+
+  const grid = document.getElementById('constellation');
+  const noteCard = document.getElementById('noteCard');
+  const progressEl = document.getElementById('progress');
+  let found = 0;
+
+  reasons.forEach((reason) => {
+    const btn = document.createElement('button');
+    btn.className = 'star-btn';
+    btn.textContent = '✦';
+    btn.setAttribute('aria-label', 'reveal a note');
+    btn.addEventListener('click', () => {
+      playClick();
+      if(btn.classList.contains('revealed')) return;
+      btn.classList.add('revealed');
+      found++;
+      noteCard.textContent = reason;
+      noteCard.classList.add('show');
+      progressEl.textContent = `${found} / ${reasons.length} found`;
+      if(found === reasons.length){
+        setTimeout(() => {
+          document.getElementById('finaleTitle').classList.add('show');
+          document.getElementById('finaleText').classList.add('show');
+          document.getElementById('signature').classList.add('show');
+          document.getElementById('finale').scrollIntoView({behavior:'smooth'});
+        }, 900);
+      }
+    });
+    grid.appendChild(btn);
+  });
+</script>
+
+</body>
+</html>
